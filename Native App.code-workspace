@@ -1,0 +1,13 @@
+{
+	"folders": [
+		{
+			"path": "."
+		},
+		{
+			"path": "../Rest api Dating"
+		}
+	],
+	"settings": {
+		"powershell.cwd": "Rest api Dating"
+	}
+}
