@@ -59,13 +59,17 @@
         }
       ]
     ],
-    "owner": "kuyasa",
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
     },
     "extra": {
-      "router": {}
-    }
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      }
+    },
+    "owner": "jona44"
   }
 }

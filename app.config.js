@@ -54,8 +54,16 @@ const withKotlinVersionGradle = (config, kotlinVersion = '2.0.20') => {
 };
 
 module.exports = ({ config }) => {
-    const APP_VARIANT = process.env.EXPO_PUBLIC_APP_VARIANT || 'hiv_plus';
-    const isHivPlus = APP_VARIANT === 'hiv_plus';
+    const profile = process.env.EAS_BUILD_PROFILE || '';
+    let isHivPlus;
+    if (profile.includes('hiv')) {
+        isHivPlus = true;
+    } else if (profile.includes('general') || profile.includes('diversehearts')) {
+        isHivPlus = false;
+    } else {
+        const APP_VARIANT = process.env.EXPO_PUBLIC_APP_VARIANT || 'hiv_plus';
+        isHivPlus = APP_VARIANT === 'hiv_plus';
+    }
 
     const updatedConfig = {
         ...config,
@@ -97,8 +105,8 @@ module.exports = ({ config }) => {
             ...config.extra,
             eas: {
                 projectId: isHivPlus
-                    ? '7fe09bc1-a7be-420c-86ec-f83b7be0b786'  // @kuyasa/dating-mobile-hiv
-                    : '30552c1d-40e4-480e-8780-e4558c7882b6',  // @kuyasa/dating-mobile
+                    ? 'e528841f-08ff-44d4-a6cc-a481824af65e'  // @jona44/dating-mobile-hiv
+                    : 'a45762fa-ceec-4cae-b307-a679b622635a',  // @jona44/dating-mobile
             },
         },
     };

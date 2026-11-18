@@ -1,0 +1,23 @@
+# Dependencies
+node_modules/
+
+# Generated native folders (EAS prebuilds them cleanly)
+/android
+/ios
+android_backup_hivplus
+
+# Expo & build outputs
+.expo/
+dist/
+web-build/
+
+# Local env files (prevent local env from overriding EAS profiles)
+.env
+.env.*
+.env*.local
+
+# Credentials & keystores
+credentials.json
+keystores/
+*.keystore
+*.jks
