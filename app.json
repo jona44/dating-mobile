@@ -49,6 +49,12 @@
       ],
       "@react-native-community/datetimepicker",
       [
+        "expo-image-picker",
+        {
+          "photosPermission": "The app requires access to your photo library to select and upload your profile photos."
+        }
+      ],
+      [
         "expo-build-properties",
         {
           "android": {

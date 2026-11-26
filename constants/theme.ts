@@ -12,7 +12,7 @@ export type AppVariant = 'hiv_plus' | 'general';
 export const APP_VARIANT: AppVariant = (process.env.EXPO_PUBLIC_APP_VARIANT as AppVariant) || 'hiv_plus';
 
 export const Brand = {
-  appName: APP_VARIANT === 'hiv_plus' ? 'HIV+ Community' : 'Diverse Hearts',
+  appName: APP_VARIANT === 'hiv_plus' ? 'GetLovePlus' : 'LoveByte',
   primary: APP_VARIANT === 'hiv_plus' ? '#FF0080' : '#4F46E5', // Pink vs Indigo
   secondary: APP_VARIANT === 'hiv_plus' ? '#7928CA' : '#0D9488', // Purple vs Deep Teal
   gradient: APP_VARIANT === 'hiv_plus' ? ['#FF0080', '#7928CA'] as const : ['#4F46E5', '#0D9488'] as const,

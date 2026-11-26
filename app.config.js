@@ -58,7 +58,7 @@ module.exports = ({ config }) => {
     let isHivPlus;
     if (profile.includes('hiv')) {
         isHivPlus = true;
-    } else if (profile.includes('general') || profile.includes('diversehearts')) {
+    } else if (profile.includes('general') || profile.includes('diversehearts') || profile.includes('lovebyte')) {
         isHivPlus = false;
     } else {
         const APP_VARIANT = process.env.EXPO_PUBLIC_APP_VARIANT || 'hiv_plus';
@@ -67,7 +67,7 @@ module.exports = ({ config }) => {
 
     const updatedConfig = {
         ...config,
-        name: isHivPlus ? 'HIV+ Community' : 'Diverse Hearts',
+        name: isHivPlus ? 'GetLovePlus' : 'LoveByte',
         slug: isHivPlus ? 'dating-mobile-hiv' : 'dating-mobile',
         scheme: isHivPlus ? 'datingmobilehiv' : 'datingmobile',
         icon: isHivPlus ? './assets/images/hiv-icon.png' : './assets/images/icon.png',
