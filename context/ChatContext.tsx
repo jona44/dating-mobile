@@ -14,30 +14,42 @@ import { messageService } from '@/services/messageService';
 import Constants from 'expo-constants';
 
 const getWsUrl = (roomId: string, token: string | null) => {
-    // 1. Dedicated WS URL if exists
+    // 1. Dedicated WS URL if exists and valid
     if (process.env.EXPO_PUBLIC_WS_URL) {
-        return `${process.env.EXPO_PUBLIC_WS_URL}/ws/chat/${roomId}/?token=${token}`;
+        const wsUrl = process.env.EXPO_PUBLIC_WS_URL.trim();
+        if (!wsUrl.includes('10.66.27.209')) {
+            return `${wsUrl}/ws/chat/${roomId}/?token=${token}`;
+        }
     }
 
-    // 2. Derive from API URL if exists
+    // 2. Derive from API URL if exists and valid
     if (process.env.EXPO_PUBLIC_API_URL) {
-        const base = process.env.EXPO_PUBLIC_API_URL
-            .replace(/\/api\/?$/, '')
-            .replace(/^http/, 'ws');
-        return `${base}/ws/chat/${roomId}/?token=${token}`;
+        const envApi = process.env.EXPO_PUBLIC_API_URL.trim();
+        if (!envApi.includes('10.66.27.209')) {
+            const base = envApi
+                .replace(/\/api\/?$/, '')
+                .replace(/^https/, 'wss')
+                .replace(/^http/, 'ws');
+            return `${base}/ws/chat/${roomId}/?token=${token}`;
+        }
     }
 
     // 3. Auto-detect from debugger host (Expo Packager IP)
     const debuggerHost = Constants.expoConfig?.hostUri;
-    const localhost = debuggerHost?.split(':')[0];
+    const host = debuggerHost?.split(':')[0];
+    const isIPv4 = host ? /^(\d{1,3}\.){3}\d{1,3}$/.test(host) : false;
 
-    if (localhost) {
-        return `ws://${localhost}:8000/ws/chat/${roomId}/?token=${token}`;
+    if (isIPv4 && host !== '127.0.0.1') {
+        return `ws://${host}:8000/ws/chat/${roomId}/?token=${token}`;
     }
 
-    // 4. Fallback: Use current local IP
-    const base = Platform.OS === 'android' ? 'ws://10.0.2.2:8000' : 'ws://192.168.88.245:8000';
-    return `${base}/ws/chat/${roomId}/?token=${token}`;
+    // 4. Android Emulator
+    if (Platform.OS === 'android' && (host === 'localhost' || host === '127.0.0.1')) {
+        return `ws://10.0.2.2:8000/ws/chat/${roomId}/?token=${token}`;
+    }
+
+    // 5. Fallback: Use current local IP
+    return `ws://100.64.51.2:8000/ws/chat/${roomId}/?token=${token}`;
 };
 
 // Helper to generate unique message ID

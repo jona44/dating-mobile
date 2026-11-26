@@ -30,32 +30,47 @@ const getBaseUrl = () => {
         return `http://${hostname}:8000/api/`;
     }
 
-    // In development with Metro, dynamically get the IP of the computer running Metro
-    // This prevents stale IP errors when DHCP reassigns the local workstation IP
     const hostUri = Constants.expoConfig?.hostUri 
         || (Constants as any).manifest2?.extra?.expoClient?.hostUri 
         || (Constants as any).manifest?.debuggerHost;
-    const localhost = hostUri?.split(':')[0];
+    const host = hostUri?.split(':')[0];
+    const isIPv4 = host ? /^(\d{1,3}\.){3}\d{1,3}$/.test(host) : false;
+    const isTunnel = host ? (host.includes('exp.direct') || host.includes('ngrok') || host.includes('loca.lt')) : false;
 
-    if (__DEV__ && localhost && localhost !== 'localhost') {
-        return `http://${localhost}:8000/api/`;
+    // 1. Explicit EXPO_PUBLIC_API_URL if configured and not stale
+    if (process.env.EXPO_PUBLIC_API_URL) {
+        const envUrl = process.env.EXPO_PUBLIC_API_URL.trim();
+        // Always honor external tunnels, https, or valid non-stale urls
+        if (isTunnel || envUrl.startsWith('https://') || !isIPv4) {
+            return envUrl.endsWith('/') ? envUrl : `${envUrl}/`;
+        }
+        if (envUrl && !envUrl.includes('10.66.27.209')) {
+            return envUrl.endsWith('/') ? envUrl : `${envUrl}/`;
+        }
+    }
+
+    // 2. In development with Metro, dynamically get the LAN IP of the computer running Metro
+    // (Only if it is a real IPv4 address, not a tunnel like exp.direct which doesn't forward port 8000)
+    if (__DEV__ && isIPv4 && host !== '127.0.0.1') {
+        return `http://${host}:8000/api/`;
+    }
+
+    // 3. Android Emulator fallback
+    if (Platform.OS === 'android' && (host === 'localhost' || host === '127.0.0.1')) {
+        return 'http://10.0.2.2:8000/api/';
     }
 
     if (process.env.EXPO_PUBLIC_API_URL) {
-        const url = process.env.EXPO_PUBLIC_API_URL;
-        return url.endsWith('/') ? url : `${url}/`;
+        const envUrl = process.env.EXPO_PUBLIC_API_URL.trim();
+        return envUrl.endsWith('/') ? envUrl : `${envUrl}/`;
     }
 
-    if (localhost) {
-        return `http://${localhost}:8000/api/`;
-    }
-
-    // Fallback: LAN IP of development machine
-    return 'http://10.66.27.209:8000/api/';
+    // Fallback: Current LAN IP of development machine
+    return 'http://100.64.51.2:8000/api/';
 };
 
 const apiBaseUrl = getBaseUrl();
-console.log('API Base URL:', apiBaseUrl);
+console.log('[API] Resolved Base URL:', apiBaseUrl);
 
 const api = axios.create({
     baseURL: apiBaseUrl,
