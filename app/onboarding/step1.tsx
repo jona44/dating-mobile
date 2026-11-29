@@ -22,7 +22,7 @@ export default function OnboardingStep1() {
     const [isLoading, setIsLoading] = useState(false);
     const [isConfirmed, setIsConfirmed] = useState(APP_VARIANT !== 'hiv_plus');
 
-    const { countries, availableCities, selectedDemonym } = useGeographicData(nationality);
+    const { countries, availableCities, selectedDemonym, isLoading: isGeoLoading } = useGeographicData(nationality);
     const router = useRouter();
 
     const handleContinue = async () => {
@@ -166,37 +166,41 @@ export default function OnboardingStep1() {
 
                             <View style={styles.inputGroup}>
                                 <Text style={styles.label}>Country of Residence</Text>
-                                <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.chipScroll}>
-                                    {countries.map((country) => (
-                                        <TouchableOpacity
-                                            key={country}
-                                            style={[
-                                                styles.chip,
-                                                nationality === country && styles.selectedChip
-                                            ]}
-                                            onPress={() => {
-                                                setNationality(country);
-                                                setCity(''); // Reset city when country changes
-                                            }}
-                                        >
-                                            <Text style={[
-                                                styles.chipText,
-                                                nationality === country && styles.selectedChipText
-                                            ]}>
-                                                {country}
-                                            </Text>
-                                        </TouchableOpacity>
-                                    ))}
-                                </ScrollView>
+                                {isGeoLoading && countries.length === 0 ? (
+                                    <ActivityIndicator color="#fff" style={{ alignSelf: 'flex-start', paddingVertical: 10 }} />
+                                ) : (
+                                    <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.chipScroll}>
+                                        {countries.map((country) => (
+                                            <TouchableOpacity
+                                                key={country}
+                                                style={[
+                                                    styles.chip,
+                                                    nationality === country && styles.selectedChip
+                                                ]}
+                                                onPress={() => {
+                                                    setNationality(country);
+                                                    setCity(''); // Reset city when country changes
+                                                }}
+                                            >
+                                                <Text style={[
+                                                    styles.chipText,
+                                                    nationality === country && styles.selectedChipText
+                                                ]}>
+                                                    {country}
+                                                </Text>
+                                            </TouchableOpacity>
+                                        ))}
+                                    </ScrollView>
+                                )}
                             </View>
 
                             <View style={styles.inputGroup}>
                                 <Text style={styles.label}>
                                     {selectedDemonym ? `${selectedDemonym} City` : 'City'}
                                 </Text>
-                                <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.chipScroll}>
-                                    {availableCities.length > 0 ? (
-                                        availableCities.map((cityName) => (
+                                {availableCities.length > 0 ? (
+                                    <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.chipScroll}>
+                                        {availableCities.map((cityName) => (
                                             <TouchableOpacity
                                                 key={cityName}
                                                 style={[
@@ -212,13 +216,21 @@ export default function OnboardingStep1() {
                                                     {cityName}
                                                 </Text>
                                             </TouchableOpacity>
-                                        ))
-                                    ) : (
-                                        <View style={styles.placeholderChip}>
-                                            <Text style={styles.placeholderChipText}>Select a country first</Text>
-                                        </View>
-                                    )}
-                                </ScrollView>
+                                        ))}
+                                    </ScrollView>
+                                ) : nationality ? (
+                                    <TextInput
+                                        style={styles.input}
+                                        placeholder="Enter your city"
+                                        placeholderTextColor="rgba(255,255,255,0.5)"
+                                        value={city}
+                                        onChangeText={setCity}
+                                    />
+                                ) : (
+                                    <View style={styles.placeholderChip}>
+                                        <Text style={styles.placeholderChipText}>Select a country first</Text>
+                                    </View>
+                                )}
                             </View>
                         </View>
 

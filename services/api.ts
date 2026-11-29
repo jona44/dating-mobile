@@ -44,7 +44,7 @@ const getBaseUrl = () => {
         if (isTunnel || envUrl.startsWith('https://') || !isIPv4) {
             return envUrl.endsWith('/') ? envUrl : `${envUrl}/`;
         }
-        if (envUrl && !envUrl.includes('10.66.27.209')) {
+        if (envUrl && !envUrl.includes('10.66.27.209') && !envUrl.includes('100.64.51.2')) {
             return envUrl.endsWith('/') ? envUrl : `${envUrl}/`;
         }
     }

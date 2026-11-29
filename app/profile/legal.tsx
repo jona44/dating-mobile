@@ -63,6 +63,28 @@ const LEGAL_CONTENT: Record<string, any> = {
             },
         ],
     },
+    safety: {
+        title: 'Safety Standards',
+        lastUpdated: 'November 29, 2026',
+        sections: [
+            {
+                title: '1. Age Restriction (18+)',
+                content: `You must be at least 18 years old to use ${Brand.appName}. Accounts belonging to individuals under 18 are immediately terminated upon discovery.`,
+            },
+            {
+                title: '2. Child Safety & Zero Tolerance for CSAE/CSAM',
+                content: `${Brand.appName} has zero tolerance for Child Sexual Abuse Material (CSAM) or Child Sexual Exploitation and Abuse (CSAE). We report all identified instances to the National Center for Missing & Exploited Children (NCMEC) and cooperate fully with law enforcement.`,
+            },
+            {
+                title: '3. In-App Reporting & Blocking',
+                content: 'Users can block or report any profile, photo, or message directly within the app. All safety reports are prioritized and reviewed within 24 hours.',
+            },
+            {
+                title: '4. Designated Safety Contact',
+                content: `For safety concerns, child safety reports, or policy questions, contact our safety team at ${Brand.safetyEmail}. We aim to respond within 24 hours.`,
+            },
+        ],
+    },
 };
 
 export default function LegalScreen() {

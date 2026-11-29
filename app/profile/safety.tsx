@@ -1,4 +1,4 @@
-﻿import { Brand } from '@/constants/theme';
+import { Brand } from '@/constants/theme';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { Linking, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
@@ -46,6 +46,28 @@ export default function SafetyScreen() {
                         title="Community Guidelines"
                         description="Read about our expectations for behavior and what we do not allow."
                         onPress={() => navigateToGuide('guidelines')}
+                    />
+                    <SafetyCard
+                        icon="shield"
+                        title="Child Safety Standards"
+                        description="Our 18+ policy, zero tolerance for CSAE/CSAM, and reporting commitments."
+                        onPress={() => navigateToGuide('child_safety')}
+                    />
+                </View>
+
+                <View style={styles.guideSection}>
+                    <Text style={styles.sectionTitle}>Safety Standards & Contact</Text>
+                    <SafetyCard
+                        icon="document-text"
+                        title="Published Safety Standards"
+                        description="Read our full published safety standards and moderation policies."
+                        onPress={() => router.push({ pathname: '/profile/legal', params: { type: 'safety' } })}
+                    />
+                    <SafetyCard
+                        icon="mail"
+                        title="Contact Safety Team"
+                        description={`Email ${Brand.safetyEmail} for safety concerns (24h response).`}
+                        onPress={() => Linking.openURL(`mailto:${Brand.safetyEmail}?subject=${encodeURIComponent(`${Brand.appName} Safety Inquiry`)}`)}
                     />
                 </View>
 

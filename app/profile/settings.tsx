@@ -58,7 +58,11 @@ export default function SettingsScreen() {
                 </View>
 
                 <View style={styles.section}>
-                    <Text style={styles.sectionTitle}>Legal</Text>
+                    <Text style={styles.sectionTitle}>Legal & Safety</Text>
+                    <SettingItem
+                        label="Safety Standards"
+                        onPress={() => navigateToLegal('safety')}
+                    />
                     <SettingItem
                         label="Privacy Policy"
                         onPress={() => navigateToLegal('privacy')}

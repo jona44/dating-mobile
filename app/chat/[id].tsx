@@ -1,4 +1,5 @@
 import { AdBanner } from '@/components/AdBanner';
+import { ReportModal } from '@/components/ReportModal';
 import { Brand } from '@/constants/theme';
 import { useAuth } from '@/context/AuthContext';
 import { useChat } from '@/context/ChatContext';
@@ -11,6 +12,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 export default function ChatRoom() {
     const { id } = useLocalSearchParams<{ id: string }>();
     const [message, setMessage] = useState('');
+    const [reportModalVisible, setReportModalVisible] = useState(false);
     const { messages, activeConversation, connectToRoom, sendMessage, disconnect, isConnected } = useChat();
     const { user } = useAuth();
     const router = useRouter();
@@ -78,7 +80,17 @@ export default function ChatRoom() {
                             )}
                         </View>
                     </View>
-                    <View style={{ width: 28 }} />
+                    {otherPerson?.id ? (
+                        <TouchableOpacity
+                            onPress={() => setReportModalVisible(true)}
+                            style={{ padding: 4 }}
+                            accessibilityLabel="Report user"
+                        >
+                            <Ionicons name="flag-outline" size={22} color="#DC2626" />
+                        </TouchableOpacity>
+                    ) : (
+                        <View style={{ width: 28 }} />
+                    )}
                 </View>
 
                 {/* Ad Banner at the top for better UX */}
@@ -135,6 +147,18 @@ export default function ChatRoom() {
                     </TouchableOpacity>
                 </View>
             </KeyboardAvoidingView>
+
+            {otherPerson?.id && (
+                <ReportModal
+                    visible={reportModalVisible}
+                    onClose={() => setReportModalVisible(false)}
+                    profileId={otherPerson.id}
+                    profileName={otherPerson.display_name}
+                    onReported={(blocked) => {
+                        if (blocked) router.back();
+                    }}
+                />
+            )}
         </SafeAreaView>
     );
 }

@@ -89,6 +89,28 @@ const SAFETY_CONTENT: Record<string, any> = {
             },
         ],
     },
+    child_safety: {
+        title: 'Child Safety Standards',
+        icon: 'shield-checkmark',
+        sections: [
+            {
+                title: 'Strict 18+ Age Requirement',
+                content: `${Brand.appName} is strictly for adults aged 18 and older. We verify age at registration and immediately terminate any account suspected of belonging to a minor.`,
+            },
+            {
+                title: 'Zero Tolerance for CSAE & CSAM',
+                content: 'We maintain zero tolerance for Child Sexual Abuse Material (CSAM) or Child Sexual Exploitation and Abuse (CSAE). Any user engaging in or soliciting such activity is permanently banned.',
+            },
+            {
+                title: 'Reporting & Law Enforcement Cooperation',
+                content: 'We report all identified instances of CSAM to the National Center for Missing & Exploited Children (NCMEC) and cooperate fully with law enforcement authorities. Users can report suspected underage accounts or unsafe behavior directly in-app.',
+            },
+            {
+                title: 'Safety Contact',
+                content: `To report child safety concerns or reach our designated safety team directly, email ${Brand.safetyEmail}. We aim to respond to all safety inquiries within 24 hours.`,
+            },
+        ],
+    },
 };
 
 export default function SafetyGuideScreen() {

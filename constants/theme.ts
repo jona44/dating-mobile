@@ -16,6 +16,7 @@ export const Brand = {
   primary: APP_VARIANT === 'hiv_plus' ? '#FF0080' : '#4F46E5', // Pink vs Indigo
   secondary: APP_VARIANT === 'hiv_plus' ? '#7928CA' : '#0D9488', // Purple vs Deep Teal
   gradient: APP_VARIANT === 'hiv_plus' ? ['#FF0080', '#7928CA'] as const : ['#4F46E5', '#0D9488'] as const,
+  safetyEmail: APP_VARIANT === 'hiv_plus' ? 'safety@getloveplus.com' : 'safety@lovebyte.app',
 };
 
 export const Images = {

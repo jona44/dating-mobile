@@ -157,8 +157,32 @@ export const profileService = {
     getGeographicMetadata: async () => {
         const response = await api.get('meta/geographic/');
         return response.data;
-    }
+    },
+
+    reportUser: async (data: {
+        reported_profile_id: string;
+        reason: ReportReason;
+        description?: string;
+        block_also?: boolean;
+    }) => {
+        const response = await api.post('reports/', data);
+        return response.data;
+    },
+
+    blockUser: async (profileId: string) => {
+        const response = await api.post('blocks/', { blocked_profile_id: profileId });
+        return response.data;
+    },
 };
+
+export type ReportReason =
+    | 'child_safety'
+    | 'underage'
+    | 'harassment'
+    | 'inappropriate'
+    | 'spam'
+    | 'scam'
+    | 'other';
 
 export interface Preference {
     id: string;

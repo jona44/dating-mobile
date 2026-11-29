@@ -1,3 +1,4 @@
+import { ReportModal } from '@/components/ReportModal';
 import { Brand } from '@/constants/theme';
 import { Profile, profileService } from '@/services/profileService';
 import { Ionicons } from '@expo/vector-icons';
@@ -14,6 +15,7 @@ export default function UserProfileScreen() {
     const router = useRouter();
     const [profile, setProfile] = useState<Profile | null>(null);
     const [isLoading, setIsLoading] = useState(true);
+    const [reportModalVisible, setReportModalVisible] = useState(false);
 
     useEffect(() => {
         if (id) {
@@ -93,6 +95,9 @@ export default function UserProfileScreen() {
                     <TouchableOpacity style={styles.backButton} onPress={() => router.back()}>
                         <Ionicons name="arrow-back" size={24} color="#fff" />
                     </TouchableOpacity>
+                    <TouchableOpacity style={styles.reportButton} onPress={() => setReportModalVisible(true)}>
+                        <Ionicons name="flag-outline" size={22} color="#fff" />
+                    </TouchableOpacity>
                 </View>
 
                 {/* Bio Section */}
@@ -157,7 +162,27 @@ export default function UserProfileScreen() {
                         </ScrollView>
                     </View>
                 )}
+                {/* Report & Safety */}
+                <TouchableOpacity
+                    style={styles.reportLink}
+                    onPress={() => setReportModalVisible(true)}
+                >
+                    <Ionicons name="flag-outline" size={16} color="#DC2626" />
+                    <Text style={styles.reportLinkText}>
+                        Report or Block {profile.display_name || 'User'}
+                    </Text>
+                </TouchableOpacity>
             </ScrollView>
+
+            <ReportModal
+                visible={reportModalVisible}
+                onClose={() => setReportModalVisible(false)}
+                profileId={profile.id}
+                profileName={profile.display_name}
+                onReported={(blocked) => {
+                    if (blocked) router.back();
+                }}
+            />
 
             {/* Bottom Actions */}
             <View style={styles.bottomBar}>
@@ -182,6 +207,9 @@ const styles = StyleSheet.create({
     name: { fontSize: 32, fontWeight: '800', color: '#fff' },
     location: { fontSize: 16, color: '#eee', fontWeight: '600' },
     backButton: { position: 'absolute', top: 50, left: 20, width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(0,0,0,0.3)', justifyContent: 'center', alignItems: 'center' },
+    reportButton: { position: 'absolute', top: 50, right: 20, width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(0,0,0,0.3)', justifyContent: 'center', alignItems: 'center' },
+    reportLink: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingVertical: 16, marginBottom: 10 },
+    reportLinkText: { fontSize: 14, fontWeight: '600', color: '#DC2626' },
 
     section: { padding: 20 },
     sectionTitle: { fontSize: 20, fontWeight: '700', marginBottom: 10, color: '#333' },

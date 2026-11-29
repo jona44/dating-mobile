@@ -1,3 +1,4 @@
+import { CITY_CHOICES, COUNTRY_CHOICES, ETHNICITY_CHOICES } from '@/constants/choices';
 import { profileService } from '@/services/profileService';
 import { useEffect, useState } from 'react';
 
@@ -13,6 +14,22 @@ export interface Metadata {
     base_ethnicities: { value: string; label: string }[];
 }
 
+const FALLBACK_METADATA: Metadata = {
+    countries: COUNTRY_CHOICES.map((c) => c.value),
+    geographic_data: COUNTRY_CHOICES.reduce((acc, c) => {
+        const countryCities = CITY_CHOICES
+            .filter((city) => city.label.includes(c.value) || (c.value === 'South Africa' && city.label.includes(', SA')))
+            .map((city) => city.value);
+        acc[c.value] = {
+            demonym: c.value,
+            cities: countryCities,
+            ethnicities: ETHNICITY_CHOICES.map((e) => [e.value, e.label] as [string, string]),
+        };
+        return acc;
+    }, {} as Metadata['geographic_data']),
+    base_ethnicities: ETHNICITY_CHOICES,
+};
+
 export function useGeographicData(selectedCountry: string) {
     const [metadata, setMetadata] = useState<Metadata | null>(null);
     const [availableCities, setAvailableCities] = useState<string[]>([]);
@@ -25,7 +42,8 @@ export function useGeographicData(selectedCountry: string) {
                 const data = await profileService.getGeographicMetadata();
                 setMetadata(data);
             } catch (error) {
-                console.error('Failed to fetch geographic metadata:', error);
+                console.error('Failed to fetch geographic metadata, using fallback:', error);
+                setMetadata(FALLBACK_METADATA);
             }
         };
         fetchMetadata();
