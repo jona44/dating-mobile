@@ -55,8 +55,21 @@ export default function LoginScreen() {
   const [resendTimer, setResendTimer] = useState(0);
 
   const otpRefs = useRef<any[]>([]);
+  const autoSubmitTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const isVerifyingRef = useRef(false);
   const { login } = useAuth();
   const router = useRouter();
+
+  const clearAutoSubmitTimer = useCallback(() => {
+    if (autoSubmitTimerRef.current) {
+      clearTimeout(autoSubmitTimerRef.current);
+      autoSubmitTimerRef.current = null;
+    }
+  }, []);
+
+  useEffect(() => {
+    return () => clearAutoSubmitTimer();
+  }, [clearAutoSubmitTimer]);
 
   // ── Resend countdown ─────────────────────────────────────────
   useEffect(() => {
@@ -97,59 +110,69 @@ export default function LoginScreen() {
     }
   }, [fullNumber, phoneBody]);
 
-  const handleVerifyOtp = useCallback(async () => {
-    const code = otp.join("");
-    if (code.length !== OTP_LENGTH) {
-      Alert.alert("Error", "Please enter the full 6-digit code");
-      return;
-    }
+  const handleVerifyOtp = useCallback(
+    async (overrideCode?: string) => {
+      clearAutoSubmitTimer();
+      if (isVerifyingRef.current) return;
 
-    setError(null);
-    setIsLoading(true);
-    try {
-      const data = await verifyPhoneOtp(fullNumber, code);
-      const access = data.access || data.tokens?.access;
-      const refresh = data.refresh || data.tokens?.refresh;
-
-      if (!access || !refresh) {
-        throw new Error("Invalid token response from server");
+      const code =
+        typeof overrideCode === "string" ? overrideCode : otp.join("");
+      if (code.length !== OTP_LENGTH) {
+        Alert.alert("Error", "Please enter the full 6-digit code");
+        return;
       }
 
-      // Set default auth header for subsequent requests
-      api.defaults.headers.common["Authorization"] = `Bearer ${access}`;
+      isVerifyingRef.current = true;
+      setError(null);
+      setIsLoading(true);
+      try {
+        const data = await verifyPhoneOtp(fullNumber, code);
+        const access = data.access || data.tokens?.access;
+        const refresh = data.refresh || data.tokens?.refresh;
 
-      // Fetch profile
-      const profileRes = await api.get("profiles/me/", {
-        headers: { Authorization: `Bearer ${access}` },
-      });
-      const profile = profileRes.data;
-      await login(access, refresh, profile);
+        if (!access || !refresh) {
+          throw new Error("Invalid token response from server");
+        }
 
-      if (!profile.is_complete) {
-        const s = Math.max(1, profile.onboarding_step || 1);
-        router.replace(`/onboarding/step${s}` as any);
-      } else {
-        router.replace("/(tabs)");
+        // Set default auth header for subsequent requests
+        api.defaults.headers.common["Authorization"] = `Bearer ${access}`;
+
+        // Fetch profile
+        const profileRes = await api.get("profiles/me/", {
+          headers: { Authorization: `Bearer ${access}` },
+        });
+        const profile = profileRes.data;
+        await login(access, refresh, profile);
+
+        if (!profile.is_complete) {
+          const s = Math.max(1, profile.onboarding_step || 1);
+          router.replace(`/onboarding/step${s}` as any);
+        } else {
+          router.replace("/(tabs)");
+        }
+      } catch (err: any) {
+        console.error("verifyPhoneOtp error:", err);
+        const msg =
+          err.response?.data?.detail ||
+          err.response?.data?.otp?.[0] ||
+          (err.message === "Network Error"
+            ? `Network Error: Cannot connect to server at ${api.defaults.baseURL}.`
+            : err.message || "Invalid code. Please try again.");
+        setError(msg);
+        // Clear OTP fields on error
+        setOtp(Array(OTP_LENGTH).fill(""));
+        otpRefs.current[0]?.focus();
+      } finally {
+        isVerifyingRef.current = false;
+        setIsLoading(false);
       }
-    } catch (err: any) {
-      console.error("verifyPhoneOtp error:", err);
-      const msg =
-        err.response?.data?.detail ||
-        err.response?.data?.otp?.[0] ||
-        (err.message === "Network Error"
-          ? `Network Error: Cannot connect to server at ${api.defaults.baseURL}.`
-          : err.message || "Invalid code. Please try again.");
-      setError(msg);
-      // Clear OTP fields on error
-      setOtp(Array(OTP_LENGTH).fill(""));
-      otpRefs.current[0]?.focus();
-    } finally {
-      setIsLoading(false);
-    }
-  }, [otp, fullNumber]);
+    },
+    [otp, fullNumber, login, router, clearAutoSubmitTimer]
+  );
 
   // ── OTP input handlers ───────────────────────────────────────
   const handleOtpChange = (text: string, index: number) => {
+    clearAutoSubmitTimer();
     setError(null);
 
     // Handle paste (user pastes full code)
@@ -159,38 +182,40 @@ export default function LoginScreen() {
       digits.forEach((d, i) => (newOtp[i] = d));
       setOtp(newOtp);
       // Focus last filled or verify
-      const lastIdx = Math.min(digits.length - 1, OTP_LENGTH - 1);
+      const lastIdx = Math.min(Math.max(digits.length - 1, 0), OTP_LENGTH - 1);
       otpRefs.current[lastIdx]?.focus();
       if (digits.length >= OTP_LENGTH) {
-        // Auto-submit after short delay
-        setTimeout(() => {
-          const code = newOtp.join("");
-          if (code.length === OTP_LENGTH) handleVerifyOtp();
+        const code = newOtp.join("");
+        // Auto-submit after short delay, passing the fresh code directly
+        autoSubmitTimerRef.current = setTimeout(() => {
+          handleVerifyOtp(code);
         }, 200);
       }
       return;
     }
 
+    const digit = text.replace(/\D/g, "");
     const newOtp = [...otp];
-    newOtp[index] = text.replace(/\D/g, "");
+    newOtp[index] = digit;
     setOtp(newOtp);
 
     // Auto-advance
-    if (text && index < OTP_LENGTH - 1) {
+    if (digit && index < OTP_LENGTH - 1) {
       otpRefs.current[index + 1]?.focus();
     }
 
-    // Auto-submit when last digit entered
-    if (text && index === OTP_LENGTH - 1) {
-      const code = newOtp.join("");
-      if (code.length === OTP_LENGTH) {
-        setTimeout(() => handleVerifyOtp(), 200);
-      }
+    // Auto-submit when all digits are entered
+    const code = newOtp.join("");
+    if (digit && code.length === OTP_LENGTH) {
+      autoSubmitTimerRef.current = setTimeout(() => {
+        handleVerifyOtp(code);
+      }, 200);
     }
   };
 
   const handleOtpKeyPress = (e: any, index: number) => {
     if (e.nativeEvent.key === "Backspace" && !otp[index] && index > 0) {
+      clearAutoSubmitTimer();
       const newOtp = [...otp];
       newOtp[index - 1] = "";
       setOtp(newOtp);
@@ -242,6 +267,7 @@ export default function LoginScreen() {
           <TouchableOpacity
             style={styles.backButton}
             onPress={() => {
+              clearAutoSubmitTimer();
               if (step === "otp") {
                 setStep("phone");
                 setOtp(Array(OTP_LENGTH).fill(""));
@@ -382,7 +408,7 @@ export default function LoginScreen() {
                     styles.primaryButton,
                     isLoading && styles.disabledButton,
                   ]}
-                  onPress={handleVerifyOtp}
+                  onPress={() => handleVerifyOtp()}
                   disabled={isLoading}
                 >
                   {isLoading ? (
@@ -409,6 +435,7 @@ export default function LoginScreen() {
                 <TouchableOpacity
                   style={styles.changeNumberBtn}
                   onPress={() => {
+                    clearAutoSubmitTimer();
                     setStep("phone");
                     setOtp(Array(OTP_LENGTH).fill(""));
                     setError(null);

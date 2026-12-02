@@ -1,7 +1,8 @@
 import { Brand } from '@/constants/theme';
 import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { openBrowserAsync, WebBrowserPresentationStyle } from 'expo-web-browser';
+import { Linking, Platform, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 const LEGAL_CONTENT: Record<string, any> = {
@@ -22,8 +23,8 @@ const LEGAL_CONTENT: Record<string, any> = {
                 content: 'We do not sell your personal data. We only share information with your consent or when required by law. Your profile is visible to other users of the application.',
             },
             {
-                title: 'Your Choices',
-                content: 'You can update your profile, change your location settings, or delete your account at any time from the app settings.',
+                title: 'Your Choices & Account Deletion',
+                content: `You can update your profile, change your location settings, or request that your account and associated data be permanently deleted at any time via our deletion request page: ${Brand.dataDeletionUrl}`,
             },
         ],
     },
@@ -85,14 +86,39 @@ const LEGAL_CONTENT: Record<string, any> = {
             },
         ],
     },
+    data_deletion: {
+        title: 'Account & Data Deletion',
+        lastUpdated: 'November 30, 2026',
+        sections: [
+            {
+                title: 'Request Account & Data Deletion',
+                content: `You can request that your ${Brand.appName} account and all associated personal data (profile details, photos, matches, likes, and messages) be permanently deleted at any time.`,
+            },
+            {
+                title: 'How to Submit a Request',
+                content: `Tap the button below to open our Account & Data Deletion Request page (${Brand.dataDeletionUrl}), where you can submit a deletion request even if you no longer have access to the app.`,
+            },
+        ],
+    },
 };
 
 export default function LegalScreen() {
     const { type } = useLocalSearchParams<{ type: string }>();
     const router = useRouter();
-    const content = LEGAL_CONTENT[type || 'privacy'];
+    const activeType = type || 'privacy';
+    const content = LEGAL_CONTENT[activeType];
 
     if (!content) return null;
+
+    const openDataDeletion = async () => {
+        if (Platform.OS === 'web') {
+            await Linking.openURL(Brand.dataDeletionUrl);
+            return;
+        }
+        await openBrowserAsync(Brand.dataDeletionUrl, {
+            presentationStyle: WebBrowserPresentationStyle.AUTOMATIC,
+        });
+    };
 
     return (
         <SafeAreaView style={styles.container}>
@@ -112,6 +138,13 @@ export default function LegalScreen() {
                         <Text style={styles.sectionText}>{section.content}</Text>
                     </View>
                 ))}
+
+                {(activeType === 'privacy' || activeType === 'data_deletion') && (
+                    <TouchableOpacity style={styles.deletionLinkButton} onPress={openDataDeletion}>
+                        <Text style={styles.deletionLinkText}>Request Account & Data Deletion</Text>
+                        <Ionicons name="open-outline" size={18} color="#fff" />
+                    </TouchableOpacity>
+                )}
 
                 <View style={styles.footer}>
                     <Text style={styles.footerText}>© 2026 {Brand.appName}. All rights reserved.</Text>
@@ -164,5 +197,21 @@ const styles = StyleSheet.create({
     footerText: {
         fontSize: 12,
         color: '#999',
+    },
+    deletionLinkButton: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'center',
+        gap: 8,
+        backgroundColor: Brand.primary,
+        paddingVertical: 14,
+        paddingHorizontal: 20,
+        borderRadius: 12,
+        marginBottom: 20,
+    },
+    deletionLinkText: {
+        color: '#fff',
+        fontSize: 15,
+        fontWeight: '700',
     },
 });

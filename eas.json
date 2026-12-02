@@ -13,8 +13,8 @@
       "distribution": "internal",
       "env": {
         "EXPO_PUBLIC_APP_VARIANT": "hiv_plus",
-        "EXPO_PUBLIC_API_URL": "http://10.0.2.2:8000/api/",
-        "EXPO_PUBLIC_WS_URL": "ws://10.0.2.2:8000"
+        "EXPO_PUBLIC_API_URL": "https://lovebyte.online/api/",
+        "EXPO_PUBLIC_WS_URL": "wss://lovebyte.online"
       }
     },
     "development-general": {
@@ -22,13 +22,12 @@
       "distribution": "internal",
       "env": {
         "EXPO_PUBLIC_APP_VARIANT": "general",
-        "EXPO_PUBLIC_API_URL": "http://10.0.2.2:8000/api/",
-        "EXPO_PUBLIC_WS_URL": "ws://10.0.2.2:8000"
+        "EXPO_PUBLIC_API_URL": "https://lovebyte.online/api/",
+        "EXPO_PUBLIC_WS_URL": "wss://lovebyte.online"
       }
     },
     "preview-hiv": {
       "distribution": "internal",
-      "credentialsSource": "local",
       "env": {
         "EXPO_PUBLIC_APP_VARIANT": "hiv_plus",
         "EXPO_PUBLIC_API_URL": "https://lovebyte.online/api/",
@@ -37,7 +36,6 @@
     },
     "preview-general": {
       "distribution": "internal",
-      "credentialsSource": "local",
       "env": {
         "EXPO_PUBLIC_APP_VARIANT": "general",
         "EXPO_PUBLIC_API_URL": "https://lovebyte.online/api/",

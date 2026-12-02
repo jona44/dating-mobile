@@ -2,8 +2,9 @@ import { Brand } from '@/constants/theme';
 import { useAuth } from '@/context/AuthContext';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
+import { openBrowserAsync, WebBrowserPresentationStyle } from 'expo-web-browser';
 import { useState } from 'react';
-import { ScrollView, StyleSheet, Switch, Text, TouchableOpacity, View } from 'react-native';
+import { Linking, Platform, ScrollView, StyleSheet, Switch, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 export default function SettingsScreen() {
@@ -14,6 +15,16 @@ export default function SettingsScreen() {
 
     const navigateToLegal = (type: string) => {
         router.push({ pathname: '/profile/legal', params: { type } });
+    };
+
+    const openDataDeletion = async () => {
+        if (Platform.OS === 'web') {
+            await Linking.openURL(Brand.dataDeletionUrl);
+            return;
+        }
+        await openBrowserAsync(Brand.dataDeletionUrl, {
+            presentationStyle: WebBrowserPresentationStyle.AUTOMATIC,
+        });
     };
 
     return (
@@ -74,6 +85,10 @@ export default function SettingsScreen() {
                     <SettingItem
                         label="Cookie Policy"
                         onPress={() => navigateToLegal('cookies')}
+                    />
+                    <SettingItem
+                        label="Request Account & Data Deletion"
+                        onPress={openDataDeletion}
                     />
                 </View>
 
